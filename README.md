@@ -1,46 +1,57 @@
-# CST8915 Lab 1 – Algonquin Pet Store (12-Factor App)
+# Algonquin Pet Store – Cloud Microservices Deployment (Azure) (LAB2)
 
 ## 🎥 Demo Video
-YouTube (Unlisted):  
-👉 https://youtube.com/watch?v=PLACEHOLDER_LINK  
-*(Video will be added shortly)*
+
+- YouTube : https://youtu.be/qW_HrD9nc4E
+
+This project demonstrates a cloud-based microservices architecture deployed on Microsoft Azure using three Virtual Machines:
+
+- **store-front** (Vue.js frontend)
+- **product-service** (Rust API)
+- **order-service + RabbitMQ** (Node.js + message broker)
+
+The system allows users to view products and place orders through a web frontend, with services communicating over HTTP and RabbitMQ.
 
 ---
 
-## 🔗 Service Repositories
+## 🏗️ Architecture Overview
 
-- Store Front (Vue):  
-  https://github.com/muhannadj27/store-front
+**Components:**
+- **Frontend (store-front VM)**  
+  Vue.js application served on port **8080**
+- **Product Service (product-service VM)**  
+  Rust API serving `/products` on port **3030**
+- **Order Service (order-rabbitmq VM)**  
+  Node.js API serving `/orders` on port **3000**  
+  RabbitMQ management UI on port **15672**
 
-- Order Service (Node.js):  
-  https://github.com/muhannadj27/order-service
-
-- Product Service (Rust):  
-  https://github.com/muhannadj27/product-service
-
----
-
-## 🧠 Reflection Questions
-
-### 1. What changes did you make to the order-service and product-service to comply with the Configurations and Backing Services factors?
-
-The order-service and product-service were updated to use environment variables for configuration such as service URLs and RabbitMQ connection strings instead of hard-coded values. This ensures the services can run in different environments without code changes. Backing services like RabbitMQ were treated as attached resources and accessed through environment configuration, following 12-Factor principles.
+**Communication Flow:**
+- Frontend → Product Service (HTTP)
+- Frontend → Order Service (HTTP)
+- Order Service → RabbitMQ (AMQP)
 
 ---
 
-### 2. Why is it important to use environment variables instead of hard-coding configurations?
+## ☁️ Azure Resources
 
-Using environment variables allows configuration to be separated from application code, making deployments more flexible and secure. This avoids exposing sensitive values in source code and allows the same application build to be deployed across multiple environments (development, staging, production) without modification.
+- 3 × Ubuntu 24.04 LTS Virtual Machines  
+- Azure Virtual Network (VNet + Subnet)  
+- Network Security Groups (NSGs) allowing:
+  - 8080 (store-front)
+  - 3030 (product-service)
+  - 3000 (order-service)
+  - 15672 (RabbitMQ UI)
+  - 5672 (RabbitMQ broker)
+  - 22 (SSH)
 
 ---
 
-### 3. Why is it important to have separate repositories for each microservice?
+## 🚀 How to Run
 
-Separate repositories allow each microservice to be developed, deployed, and scaled independently. This improves maintainability, enables different teams to work in parallel, and prevents tight coupling between services. It also allows each service to evolve at its own pace without impacting others.
-
----
-
-## 📝 Notes
+### 1️⃣ Product Service (Rust)
+```bash
+cd ~/product-service
+cargo run
 
 - Video demo will be uploaded shortly.
 - Environment variables configured on Azure VMs.
